@@ -118,15 +118,16 @@ use super::{
     OpenAiToolCall, ThinkingMode, load_hf_tokenizer,
 };
 
-/// Alias budgets of the official V4.1 encoder (encoding.py): low 25, high 50,
-/// xhigh 75, max 100. This is NOT the recipe-scale surface table in
+/// Alias budgets of the official V4.1-1214 encoder (encoding.py): low 50, high 75,
+/// max 100 (1017 was low 25, high 50, xhigh 75, max 100; 1214 dropped xhigh, which is
+/// kept here as an alias of high so existing clients are not refused). This is NOT the recipe-scale surface table in
 /// crate::reasoning; the chat template renders this scale because that is what
 /// the released server renders.
-pub const TEMPLATE_EFFORT_LOW: u8 = 25;
+pub const TEMPLATE_EFFORT_LOW: u8 = 50;
 /// Numeric budget for "high", the encoder's default.
-pub const TEMPLATE_EFFORT_HIGH: u8 = 50;
+pub const TEMPLATE_EFFORT_HIGH: u8 = 75;
 /// Numeric budget for "xhigh".
-pub const TEMPLATE_EFFORT_XHIGH: u8 = 75;
+pub const TEMPLATE_EFFORT_XHIGH: u8 = TEMPLATE_EFFORT_HIGH;
 /// Numeric budget for "max".
 pub const TEMPLATE_EFFORT_MAX: u8 = 100;
 

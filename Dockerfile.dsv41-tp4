@@ -24,6 +24,12 @@ RUN scripts/build-cubins.sh /opt/sparkflash/cubins
 # fetch-nccl.sh checks the extracted library with file(1)
 RUN apt-get update && apt-get install -y --no-install-recommends file && rm -rf /var/lib/apt/lists/* \
  && scripts/fetch-nccl.sh /opt/sparkflash/nccl
+# The rdma feature (pulled in by tp4-serve) needs <infiniband/verbs.h> at build time; without it the
+# ibv_post_send/recv/poll_cq wrappers compile as ENOSYS stubs and the direct-RDMA exchange fails at runtime.
+RUN apt-get update && apt-get install -y --no-install-recommends libibverbs-dev rdma-core && rm -rf /var/lib/apt/lists/*
+# Also names the include root, which (rerun-if-env-changed) forces sparkflash-comm's build script to
+# rerun against the headers even when the cached target dir holds a stub build.
+ENV SPARKFLASH_RDMA_INCLUDE=/usr/include
 COPY . .
 ARG BUILD_JOBS=8
 ENV CARGO_BUILD_JOBS=${BUILD_JOBS}

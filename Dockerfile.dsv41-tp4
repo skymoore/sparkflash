@@ -21,7 +21,9 @@ COPY kernels kernels
 COPY scripts scripts
 ENV SPARKFLASH_CUDA_ARCH=sm_121a
 RUN scripts/build-cubins.sh /opt/sparkflash/cubins
-RUN scripts/fetch-nccl.sh /opt/sparkflash/nccl
+# fetch-nccl.sh checks the extracted library with file(1)
+RUN apt-get update && apt-get install -y --no-install-recommends file && rm -rf /var/lib/apt/lists/* \
+ && scripts/fetch-nccl.sh /opt/sparkflash/nccl
 COPY . .
 ARG BUILD_JOBS=8
 ENV CARGO_BUILD_JOBS=${BUILD_JOBS}

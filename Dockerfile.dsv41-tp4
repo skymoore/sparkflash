@@ -15,16 +15,21 @@ WORKDIR /src
 COPY rust-toolchain.toml .
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal \
  && rustup show
+# Kernels and NCCL first: they depend only on kernels/ and scripts/, so a Rust-only patch keeps
+# these layers. The cubin script compiles one nvcc job at a time (sm_121a, no GPU needed).
+COPY kernels kernels
+COPY scripts scripts
+ENV SPARKFLASH_CUDA_ARCH=sm_121a
+RUN scripts/build-cubins.sh /opt/sparkflash/cubins
+RUN scripts/fetch-nccl.sh /opt/sparkflash/nccl
 COPY . .
 ARG BUILD_JOBS=8
 ENV CARGO_BUILD_JOBS=${BUILD_JOBS}
 RUN --mount=type=cache,target=/opt/cargo/registry \
     --mount=type=cache,target=/opt/cargo/git \
+    --mount=type=cache,target=/src/target,id=sparkflash-target \
     cargo build --release -p sparkflash-cli --features cuda,tp4-serve \
  && cp target/release/sparkflash /usr/local/bin/sparkflash
-ENV SPARKFLASH_CUDA_ARCH=sm_121a
-RUN scripts/build-cubins.sh /opt/sparkflash/cubins
-RUN scripts/fetch-nccl.sh /opt/sparkflash/nccl
 
 FROM nvidia/cuda:${CUDA_VERSION}-runtime-ubuntu24.04 AS runtime
 ARG DEBIAN_FRONTEND=noninteractive

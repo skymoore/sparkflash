@@ -1,0 +1,7 @@
+target/
+target-*/
+*.log
+ev-session-*/
+phase2-evidence/
+**/__pycache__/
+*.safetensors
